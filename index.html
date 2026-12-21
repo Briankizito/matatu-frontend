@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Matatu - Book Your Seat | Kampala</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui;background:#FFF7ED;color:#111}
+header{background:#111;color:#fff;padding:18px;text-align:center}
+header h1{margin:0;font-size:28px}header p{color:#FBBF24;margin:6px 0 0}
+.hero{padding:22px 16px;text-align:center}
+.hero h2{font-size:26px;margin:0}.hero p{color:#555}
+.card{background:#fff;border:1px solid #eee;border-radius:14px;padding:16px;margin:12px auto;max-width:560px;box-shadow:0 4px 16px rgba(0,0,0,.06)}
+label{font-weight:700;font-size:13px}input,select,button{width:100%;padding:13px;margin:6px 0 12px;border:1px solid #ddd;border-radius:10px;font-size:15px}
+button{background:#EA580C;color:#fff;border:0;font-weight:800;cursor:pointer}
+button:disabled{opacity:.6}.route{border:1px solid #eee;border-radius:12px;padding:12px;margin:10px 0}
+.route b{font-size:17px}.price{color:#EA580C;font-weight:800}
+small{color:#666}#msg{padding:12px;text-align:center;font-weight:700}
+.ok{color:green}.err{color:red}
+footer{text-align:center;color:#888;padding:20px;font-size:13px}
+</style></head><body>
+<header><h1>🚌 MATATU</h1><p>Book Your Seat - Kampala, Uganda</p></header>
+<div class="hero"><h2>Where are you going today?</h2><p>Fast • Safe • Affordable - Pay with MTN MoMo / Airtel Money</p></div>
+<div class="card">
+<label>From</label>
+<select id="from"><option>Kampala</option><option>Entebbe</option><option>Jinja</option><option>Mbarara</option><option>Masaka</option><option>Mbale</option><option>Gulu</option><option>Fort Portal</option></select>
+<label>To</label>
+<select id="to"><option>Entebbe</option><option>Kampala</option><option>Jinja</option><option>Mbarara</option><option>Masaka</option><option>Mbale</option><option>Gulu</option><option>Fort Portal</option></select>
+<label>Travel Date</label><input type="date" id="date">
+<label>Seats</label><select id="seats"><option>1</option><option>2</option><option>3</option><option>4</option></select>
+<button onclick="search()">🔍 Search Matatus</button>
+</div>
+<div class="card"><h3 style="margin:0">Available Matatus</h3><div id="list"><p>Loading routes...</p></div></div>
+<div class="card"><h3 style="margin:0">Book Your Seat</h3>
+<label>Your Name</label><input id="name" placeholder="e.g. Brian Kizito">
+<label>Phone (MTN / Airtel)</label><input id="phone" placeholder="e.g. 0770000000">
+<label>Selected Route</label><input id="routeText" readonly placeholder="Search first, then tap Book">
+<button id="bookBtn" onclick="book()">✅ Confirm Booking</button>
+<p><small>Payment: You will receive an MTN MoMo / Airtel Money prompt on your phone to complete payment.</small></p>
+</div>
+<div id="msg"></div>
+<footer>Matatu Booking • Kampala, Uganda • Powered by Matatu Server</footer>
+<script>
+const API="https://matatu-server-1.onrender.com";
+const demo=[
+{from:"Kampala",to:"Entebbe",price:5000,time:"06:30",seats:14,plate:"UBA 123A"},
+{from:"Kampala",to:"Jinja",price:8000,time:"07:00",seats:14,plate:"UBB 456B"},
+{from:"Kampala",to:"Mbarara",price:20000,time:"07:30",seats:14,plate:"UBC 789C"},
+{from:"Kampala",to:"Masaka",price:10000,time:"08:00",seats:14,plate:"UBD 101D"},
+{from:"Kampala",to:"Mbale",price:25000,time:"08:30",seats:14,plate:"UBE 202E"},
+{from:"Kampala",to:"Gulu",price:30000,time:"09:00",seats:14,plate:"UBF 303F"},
+{from:"Kampala",to:"Fort Portal",price:25000,time:"09:30",seats:14,plate:"UBG 404G"},
+{from:"Entebbe",to:"Kampala",price:5000,time:"07:00",seats:14,plate:"UBH 505H"},
+];
+let selected=null;
+async function load(){
+  try{
+    let r=await fetch(API+"/api/routes"); let d=await r.json();
+    let arr=Array.isArray(d)?d:(d.routes||d.data||[]);
+    if(arr.length) render(arr); else render(demo);
+  }catch(e){ render(demo); }
+}
+function render(routes){
+  let f=document.getElementById("from").value, t=document.getElementById("to").value;
+  let list=routes.filter(x=>!x.from||x.from===f).filter(x=>!x.to||x.to===t);
+  if(!list.length) list=routes;
+  document.getElementById("list").innerHTML=list.map((r,i)=>{
+    let from=r.from||r.origin||r.start||"Kampala", to=r.to||r.destination||r.end||"Entebbe";
+    let price=r.price||r.fare||5000, time=r.time||r.departureTime||"07:00", plate=r.plate||r.plateNumber||r.vehicle||"UBA 000A";
+    return `<div class="route"><b>${from} → ${to}</b><br>🕐 ${time} • 🚐 ${plate} • 💺 ${r.seats||14} seats<br><span class="price">UGX ${Number(price).toLocaleString()}</span><br><button onclick='selectRoute(${JSON.stringify({from,to,price})})'>Book This Matatu</button></div>`;
+  }).join("");
+}
+function selectRoute(r){ selected=r; document.getElementById("routeText").value=r.from+" → "+r.to+" - UGX "+r.price; document.getElementById("msg").innerHTML="Selected: "+r.from+" → "+r.to; window.scroll
