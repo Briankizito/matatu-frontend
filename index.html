@@ -1,10 +1,54 @@
-async function load(){
-  let done=false;
-  setTimeout(()=>{ if(!done) render(demo); },3000);
-  try{
-    let r=await fetch(API+"/api/routes"); let d=await r.json();
-    let arr=Array.isArray(d)?d:(d.routes||d.data||[]);
-    done=true;
-    if(arr.length) render(arr); else render(demo);
-  }catch(e){ done=true; render(demo); }
-}
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MATATU CASH</title>
+<style>
+body{background:#0a7a2e;color:white;text-align:center;font-family:Arial;padding:15px}
+#app{background:#111;padding:20px;border-radius:15px;max-width:420px;margin:auto}
+button{background:#FFD700;color:black;border:none;padding:12px;margin:4px;border-radius:10px;font-weight:bold}
+input{padding:12px;border-radius:10px;border:none;width:90%;margin:5px;text-align:center}
+</style></head><body>
+<div id="app">
+<img src="https://img.icons8.com/color/96/bus.png" style="width:80px;background:white;border-radius:50%;padding:5px">
+<h1>MATATU CASH</h1>
+<p>Kampala - Matatu Game</p>
+<p>🎁 Bonus: 200 UGX</p>
+<p>Balance: <b id="bal">200</b> UGX</p>
+<p>Network:</p>
+<button onclick="setNet('MTN MoMo')" style="background:#FFCC00">MTN MoMo</button>
+<button onclick="setNet('Airtel Money')" style="background:#FF0000;color:white">Airtel Money</button>
+<p>Network: <b id="netShow">MTN MoMo</b></p>
+<input id="phone" placeholder="Phone 077...">
+<input id="amt" type="number" placeholder="Amount">
+<button onclick="topup()">TOPUP</button>
+<button onclick="withdraw()">WITHDRAW</button>
+<p id="walletMsg"></p>
+<p>Entry:</p>
+<button onclick="setStake(200)">200</button>
+<button onclick="setStake(500)">500</button>
+<button onclick="setStake(1000)">1000</button>
+<button onclick="setStake(5000)">5000</button>
+<p>Entry: <b id="stake">200</b> | Winner: <b id="winAmt">200</b></p>
+<h2 id="turn">Turn: PLAYER 1</h2>
+<p>Table: <span id="topCard">7 ♥️</span></p>
+<p>P1: <span id="hand1"></span> | P2: <span id="hand2"></span></p>
+<div id="myHand" style="font-size:28px"></div>
+<button onclick="playCard(0)">Play 1</button>
+<button onclick="playCard(1)">Play 2</button>
+<button onclick="playCard(2)">Play 3</button>
+<button onclick="drawCard()">Draw Card</button>
+<p id="msg">Player 1 start</p>
+<button onclick="newGame()">START GAME</button>
+<p>Wins: P1 <b id="w1">0</b> - P2 <b id="w2">0</b></p>
+</div>
+<script>
+let bal=200,tableCard="7 ♥️",stake=200,w1=0,w2=0,turn=1,net="MTN MoMo";
+let hand1=["7 ♥️","K ♠️","3 ♥️"],hand2=["5 ♦️","9 ♥️","J ♣️"];
+function show(){document.getElementById("bal").innerText=bal;document.getElementById("topCard").innerText=tableCard;document.getElementById("hand1").innerText=hand1.length+" cards";document.getElementById("hand2").innerText=hand2.length+" cards";document.getElementById("turn").innerText="Turn: PLAYER "+turn;document.getElementById("myHand").innerText=(turn==1?hand1:hand2).join(" | ");document.getElementById("w1").innerText=w1;document.getElementById("w2").innerText=w2;document.getElementById("stake").innerText=stake;document.getElementById("winAmt").innerText=stake*2-200;document.getElementById("netShow").innerText=net;}
+function setNet(n){net=n;show();}
+function setStake(s){stake=s;show();}
+function topup(){let a=parseInt(document.getElementById("amt").value);let p=document.getElementById("phone").value;if(!p||p.length<10){document.getElementById("walletMsg").innerText="Enter valid number";return;}if(!a||a<1000){document.getElementById("walletMsg").innerText="Amount 1000+";return;}document.getElementById("walletMsg").innerText="Sending "+net+" prompt...";setTimeout(()=>{bal+=a;document.getElementById("walletMsg").innerText=net+" Topup +"+a;show();},2000);}
+function withdraw(){let a=parseInt(document.getElementById("amt").value);if(!a||a<1000){document.getElementById("walletMsg").innerText="Amount 1000+";return;}if(a>bal){document.getElementById("walletMsg").innerText="Not enough";return;}bal-=a;document.getElementById("walletMsg").innerText=net+" Withdraw -"+a;show();}
+function playCard(i){let cur=turn==1?hand1:hand2;if(!cur[i])return;let c=cur[i];if(c.split(" ")[0]==tableCard.split(" ")[0]||c.split(" ")[1]==tableCard.split(" ")[1]){tableCard=c;cur.splice(i,1);if(cur.length==0){let win=stake*2-200;bal+=win;if(turn==1)w1++;else w2++;document.getElementById("msg").innerText="PLAYER "+turn+" WINS +"+win;}else{turn=turn==1?2:1;}}else{document.getElementById("msg").innerText="No match!";}show();}
+function drawCard(){let n=["2","3","4","5","6","7","8","9","10","J","Q","K","A"][Math.floor(Math.random()*13)];let co=["♥️","♠️","♦️","♣️"][Math.floor(Math.random()*4)];(turn==1?hand1:hand2).push(n+" "+co);turn=turn==1?2:1;show();}
+function newGame(){if(bal<stake){alert("Topup first!");return;}bal-=stake;hand1=["7 ♥️","K ♠️","3 ♥️"];hand2=["5 ♦️","9 ♥️","J ♣️"];tableCard="7 ♥️";turn=1;show();}
+show();
+</script></body></html>
